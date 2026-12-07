@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#071426" />
+  <title>Tạo Thiệp Giáng Sinh Gửi Bạn Bè 🎄</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-night: #071426;
+      --surface: rgba(15, 29, 52, 0.8);
+      --border: rgba(251, 191, 36, 0.3);
+      --cream: #FFFBEB;
+      --cream-soft: #E7DFD1;
+      --cream-muted: #B9B2A6;
+      --gold: #FBBF24;
+      --gold-light: #FDE68A;
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.48), 0 0 28px rgba(251, 191, 36, 0.14);
+      --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-script: 'Dancing Script', Georgia, cursive;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html {
+      background: var(--bg-night);
+      color: var(--cream);
+      font-family: var(--font-sans);
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(251, 191, 36, 0.14), transparent 44%),
+        radial-gradient(circle at 85% 30%, rgba(239, 68, 68, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 96%, rgba(127, 29, 29, 0.36), transparent 56%),
+        linear-gradient(170deg, #050f1e 0%, #0b1c34 50%, #180d1b 100%);
+      background-attachment: fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #snowCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+    .page-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .back-link {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--cream-soft);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 29, 52, 0.72);
+      border: 1px solid rgba(251, 191, 36, 0.26);
+      touch-action: manipulation;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .back-link:hover, .back-link:active { color: var(--gold-light); border-color: var(--gold); }
+
+    .card {
+      border-radius: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 26px 20px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .header { text-align: center; margin-bottom: 20px; }
+    .header-icon { font-size: 2.2rem; margin-bottom: 4px; }
+    .title {
+      font-family: var(--font-script);
+      font-size: clamp(2.1rem, 8.5vw, 2.55rem);
+      line-height: 1.15;
+      background: linear-gradient(180deg, #FFFBEB, #FDE68A 55%, #FBBF24);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 6px;
+    }
+    .subtitle { font-size: 0.86rem; color: var(--cream-soft); }
+
+    .input-label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--gold-light); margin-bottom: 8px; }
+    .name-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(251, 191, 36, 0.38);
+      background: rgba(6, 16, 32, 0.78);
+      color: var(--cream);
+      font: 500 1rem/1.3 var(--font-sans);
+      outline: none;
+    }
+    .name-input::placeholder { color: rgba(231, 223, 209, 0.45); }
+    .name-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.18); }
+
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 16px; }
+    .chip-btn {
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      background: rgba(251, 191, 36, 0.08);
+      color: var(--cream-soft);
+      font: 600 0.75rem/1 var(--font-sans);
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .chip-btn:active { background: rgba(251, 191, 36, 0.22); color: var(--gold-light); }
+
+    .preview-card {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(6, 16, 32, 0.56);
+      border: 1px dashed rgba(251, 191, 36, 0.3);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .preview-label { font-size: 0.72rem; color: var(--cream-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+    .preview-greeting { font-family: var(--font-script); font-size: 1.75rem; color: var(--gold-light); line-height: 1.25; word-break: break-word; }
+
+    .link-output-box {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(5, 13, 26, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.78rem;
+      color: #93C5FD;
+      word-break: break-all;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .actions .btn-full { grid-column: 1 / -1; }
+
+    .btn-primary, .btn-gold, .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.16s ease, background 0.2s ease;
+    }
+    .btn-primary:active, .btn-gold:active, .btn-outline:active { transform: scale(0.97); }
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #EF4444, #DC2626 55%, #B91C1C);
+      color: var(--cream);
+      font-size: 0.94rem;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(239, 68, 68, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-gold {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #FDE68A, #FBBF24 50%, #F59E0B);
+      color: #291204;
+      font-size: 0.94rem;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(251, 191, 36, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+    .btn-outline {
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      background: rgba(12, 26, 48, 0.65);
+      color: var(--gold-light);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    /* Khung hiển thị mã QR */
+    .qr-panel {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(251, 191, 36, 0.3);
+      text-align: center;
+    }
+    .qr-panel.open { display: block; animation: qrFade 0.35s ease; }
+    @keyframes qrFade { 0% { opacity: 0; transform: translateY(10px) scale(0.96); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .qr-canvas-wrap {
+      display: inline-block;
+      padding: 6px;
+      border-radius: 20px;
+      background: rgba(6, 16, 32, 0.72);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      margin-bottom: 12px;
+    }
+    #qrCanvas {
+      display: block;
+      width: 248px;
+      max-width: 100%;
+      height: auto;
+      border-radius: 14px;
+    }
+    .qr-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .qr-note {
+      margin-top: 10px;
+      font-size: 0.74rem;
+      color: var(--cream-muted);
+      line-height: 1.45;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 24px);
+      z-index: 100;
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: rgba(14, 30, 52, 0.95);
+      border: 1px solid var(--gold);
+      color: var(--cream);
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <main class="page-shell">
+    <a id="backToCardLink" class="back-link" href="index.html">← Quay lại thiệp Giáng Sinh</a>
+
+    <section class="card">
+      <div class="header">
+        <div class="header-icon">💌🎄</div>
+        <h1 class="title">Gửi Thiệp Cho Bạn Bè</h1>
+        <p class="subtitle">Nhập tên người nhận để tạo đường link thiệp Giáng sinh riêng cực ấm áp!</p>
+      </div>
+
+      <label for="recipientInput" class="input-label">Tên người nhận:</label>
+      <input type="text" id="recipientInput" class="name-input" maxlength="50" placeholder="Ví dụ: Minh Anh, Bố Mẹ, Crush..." autocomplete="off" autofocus />
+
+      <div class="quick-chips" aria-label="Gợi ý nhanh">
+        <button type="button" class="chip-btn" data-name="Bạn thân">Bạn thân</button>
+        <button type="button" class="chip-btn" data-name="Người thương">Người thương</button>
+        <button type="button" class="chip-btn" data-name="Bố Mẹ">Bố Mẹ</button>
+        <button type="button" class="chip-btn" data-name="Team mình">Team mình</button>
+      </div>
+
+      <div class="preview-card">
+        <div class="preview-label">Lời mở đầu trên thiệp</div>
+        <div id="liveGreetingPreview" class="preview-greeting">Gửi bạn thân mến,</div>
+      </div>
+
+      <div id="generatedLinkBox" class="link-output-box"></div>
+
+      <div class="actions">
+        <button type="button" id="copyLinkBtn" class="btn-primary btn-full">📋 Sao chép link thiệp</button>
+        <button type="button" id="generateQrBtn" class="btn-gold btn-full">📱 Tạo mã QR</button>
+        <button type="button" id="previewLinkBtn" class="btn-outline">👀 Xem thử thiệp</button>
+        <button type="button" id="nativeShareBtn" class="btn-outline" style="display:none;">📤 Chia sẻ nhanh</button>
+      </div>
+
+      <div id="qrPanel" class="qr-panel" aria-live="polite">
+        <div class="qr-canvas-wrap">
+          <canvas id="qrCanvas" width="520" height="620" aria-label="Mã QR thiệp Giáng Sinh"></canvas>
+        </div>
+        <div class="qr-actions">
+          <button type="button" id="downloadQrBtn" class="btn-gold">💾 Tải ảnh mã QR</button>
+          <button type="button" id="closeQrBtn" class="btn-outline">✕ Đóng</button>
+        </div>
+        <p id="qrLocalNote" class="qr-note" style="display:none;">
+          💡 Mẹo: Hiện bạn đang chạy trên máy cục bộ. Khi đưa lên GitHub Pages hoặc Vercel, mã QR này sẽ quét mở được trên mọi điện thoại!
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* Tuyết rơi nhẹ nhàng trên nền */
+      (() => {
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+        let w = 0, h = 0, flakes = [], last = performance.now(), rafId = null;
+
+        function resize(force) {
+          const nw = window.innerWidth, nh = window.innerHeight;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const major = Math.abs(nw - w) > 20 || Math.abs(nh - h) > 140;
+          w = nw; h = nh;
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          if (force || major || !flakes.length) {
+            flakes = Array.from({ length: w < 500 ? 44 : 68 }, () => ({
+              x: Math.random() * w, y: Math.random() * h,
+              r: Math.random() * 2.4 + 0.9, speedY: Math.random() * 22 + 13,
+              amp: Math.random() * 16 + 6, freq: Math.random() * 1.1 + 0.4,
+              phase: Math.random() * Math.PI * 2, alpha: Math.random() * 0.55 + 0.28
+            }));
+          }
+        }
+
+        function render(now) {
+          const dt = Math.min((now - last) / 1000, 0.05), t = now * 0.001;
+          last = now;
+          ctx.clearRect(0, 0, w, h);
+          for (const f of flakes) {
+            f.y += f.speedY * dt;
+            if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
+            const sx = f.x + Math.sin(t * f.freq + f.phase) * f.amp;
+            ctx.fillStyle = `rgba(255,251,235,${f.alpha.toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(sx, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+          }
+          rafId = requestAnimationFrame(render);
+        }
+
+        resize(true);
+        window.addEventListener('resize', () => resize(false), { passive: true });
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) { cancelAnimationFrame(rafId); rafId = null; }
+          else if (!rafId) { last = performance.now(); rafId = requestAnimationFrame(render); }
+        });
+        rafId = requestAnimationFrame(render);
+      })();
+
+      /* ---------- BỘ MÃ HÓA QR CODE THUẦN JS (ISO/IEC 18004, VER 1-10, ECC M) ---------- */
+      const QREncoder = (() => {
+        const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          EXP[i] = x; LOG[x] = i;
+          x = (x << 1) ^ (x & 0x80 ? 0x11d : 0);
+        }
+        for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+        function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
+
+        function rsCompute(data, ecLen) {
+          let gen = [1];
+          for (let i = 0; i < ecLen; i++) {
+            const next = new Array(gen.length + 1).fill(0);
+            const factor = EXP[i];
+            for (let j = 0; j < gen.length; j++) {
+              next[j] ^= gen[j];
+              next[j + 1] ^= gfMul(gen[j], factor);
+            }
+            gen = next;
+          }
+          const rem = new Uint8Array(ecLen);
+          for (let i = 0; i < data.length; i++) {
+            const f = data[i] ^ rem[0];
+            for (let j = 0; j < ecLen - 1; j++) rem[j] = rem[j + 1] ^ gfMul(gen[j + 1], f);
+            rem[ecLen - 1] = gfMul(gen[ecLen], f);
+          }
+          return rem;
+        }
+
+        // Bảng chuẩn Level M cho Versions 1..10: [ecPerBlock, g1Count, g1Data, g2Count, g2Data]
+        const VER_M = [
+          null,
+          [10, 1, 16, 0, 0],
+          [16, 1, 28, 0, 0],
+          [26, 1, 44, 0, 0],
+          [18, 2, 32, 0, 0],
+          [24, 2, 43, 0, 0],
+          [16, 4, 27, 0, 0],
+          [18, 4, 31, 0, 0],
+          [22, 2, 38, 2, 39],
+          [22, 3, 36, 2, 37],
+          [26, 4, 43, 1, 44]
+        ];
+
+        function getFormatBits(mask) {
+          // Level M = 00 (0)
+          const data = mask & 7;
+          let d = data << 10;
+          for (let i = 4; i >= 0; i--) if ((d >> (i + 10)) & 1) d ^= 0x537 << i;
+          return ((data << 10) | d) ^ 0x5412;
+        }
+
+        function getVersionBits(v) {
+          let d = v << 12;
+          for (let i = 5; i >= 0; i--) if ((d >> (i + 12)) & 1) d ^= 0x1f25 << i;
+          return (v << 12) | d;
+        }
+
+        const MASKS = [
+          (r, c) => (r + c) % 2 === 0,
+          (r) => r % 2 === 0,
+          (_, c) => c % 3 === 0,
+          (r, c) => (r + c) % 3 === 0,
+          (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+          (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+          (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+          (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+        ];
+
+        function encode(text) {
+          const bytes = new TextEncoder().encode(text);
+          let ver = 0;
+          for (let v = 1; v < VER_M.length; v++) {
+            const [, g1, d1, g2, d2] = VER_M[v];
+            const totalDataBytes = g1 * d1 + g2 * d2;
+            const headerBits = 4 + (v >= 10 ? 16 : 8);
+            if (headerBits + bytes.length * 8 <= totalDataBytes * 8) { ver = v; break; }
+          }
+          if (!ver) throw new Error('Đường link quá dài để tạo mã QR.');
+
+          const [ecLen, g1, d1, g2, d2] = VER_M[ver];
+          const totalDataCw = g1 * d1 + g2 * d2;
+          const bits = [];
+          const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+
+          pushBits(0b0100, 4); // Byte mode
+          pushBits(bytes.length, ver >= 10 ? 16 : 8);
+          for (const b of bytes) pushBits(b, 8);
+          for (let i = 0; i < 4 && bits.length < totalDataCw * 8; i++) bits.push(0);
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          const dataCw = [];
+          for (let i = 0; i < bits.length; i += 8) {
+            let v = 0;
+            for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+            dataCw.push(v);
+          }
+          const pads = [0xec, 0x11];
+          for (let i = 0; dataCw.length < totalDataCw; i++) dataCw.push(pads[i % 2]);
+
+          const dataBlocks = [], ecBlocks = [];
+          let off = 0;
+          for (let i = 0; i < g1; i++) {
+            const blk = dataCw.slice(off, off + d1); off += d1;
+            dataBlocks.push(blk); ecBlocks.push(rsCompute(blk, ecLen));
+          }
+          for (let i = 0; i < g2; i++) {
+            const blk = dataCw.slice(off, off + d2); off += d2;
+            dataBlocks.push(blk); ecBlocks.push(rsCompute(blk, ecLen));
+          }
+
+          const finalCw = [];
+          const maxDataLen = Math.max(d1, d2);
+          for (let i = 0; i < maxDataLen; i++) {
+            for (const blk of dataBlocks) if (i < blk.length) finalCw.push(blk[i]);
+          }
+          for (let i = 0; i < ecLen; i++) {
+            for (const ec of ecBlocks) finalCw.push(ec[i]);
+          }
+
+          const size = 17 + 4 * ver;
+          const base = Array.from({ length: size }, () => new Uint8Array(size));
+          const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+          const setFunc = (r, c, val) => {
+            if (r >= 0 && r < size && c >= 0 && c < size) { base[r][c] = val ? 1 : 0; isFunc[r][c] = 1; }
+          };
+
+          // Finder patterns + separators
+          const drawFinder = (tr, tc) => {
+            for (let dr = -1; dr <= 7; dr++) {
+              for (let dc = -1; dc <= 7; dc++) {
+                const inside = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+                const dark = inside && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+                setFunc(tr + dr, tc + dc, dark);
+              }
+            }
+          };
+          drawFinder(0, 0);
+          drawFinder(0, size - 7);
+          drawFinder(size - 7, 0);
+
+          // Timing patterns
+          for (let i = 8; i < size - 8; i++) {
+            setFunc(6, i, i % 2 === 0);
+            setFunc(i, 6, i % 2 === 0);
+          }
+
+          // Alignment patterns (ver >= 2)
+          if (ver >= 2) {
+            const pos = ver >= 7 ? [6, (6 + size - 7) >> 1, size - 7] : [6, size - 7];
+            for (const r of pos) {
+              for (const c of pos) {
+                if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+                for (let dr = -2; dr <= 2; dr++) {
+                  for (let dc = -2; dc <= 2; dc++) {
+                    setFunc(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+                  }
+                }
+              }
+            }
+          }
+
+          // Reserve Format Info & Dark Module
+          for (let i = 0; i <= 8; i++) { setFunc(8, i, 0); setFunc(i, 8, 0); }
+          for (let i = size - 8; i < size; i++) { setFunc(8, i, 0); setFunc(i, 8, 0); }
+          setFunc(size - 8, 8, 1);
+
+          // Version Info (ver >= 7)
+          if (ver >= 7) {
+            const vb = getVersionBits(ver);
+            for (let i = 0; i < 18; i++) {
+              const bit = (vb >> i) & 1;
+              const a = Math.floor(i / 3), b = size - 11 + (i % 3);
+              setFunc(a, b, bit);
+              setFunc(b, a, bit);
+            }
+          }
+
+          // Place data bits in zigzag
+          let bitIdx = 0;
+          const totalBits = finalCw.length * 8;
+          for (let right = size - 1; right >= 1; right -= 2) {
+            if (right === 6) right = 5;
+            const upward = (((size - 1 - right) >> 1) % 2) === 0;
+            for (let step = 0; step < size; step++) {
+              const r = upward ? size - 1 - step : step;
+              for (let j = 0; j < 2; j++) {
+                const c = right - j;
+                if (!isFunc[r][c]) {
+                  let bit = 0;
+                  if (bitIdx < totalBits) {
+                    bit = (finalCw[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+                    bitIdx++;
+                  }
+                  base[r][c] = bit;
+                }
+              }
+            }
+          }
+
+          function applyMask(maskIdx) {
+            const m = base.map((row) => new Uint8Array(row));
+            const fn = MASKS[maskIdx];
+            for (let r = 0; r < size; r++) {
+              for (let c = 0; c < size; c++) {
+                if (!isFunc[r][c] && fn(r, c)) m[r][c] ^= 1;
+              }
+            }
+            const fb = getFormatBits(maskIdx);
+            for (let i = 0; i <= 5; i++) m[8][i] = (fb >> (14 - i)) & 1;
+            m[8][7] = (fb >> 8) & 1;
+            m[8][8] = (fb >> 7) & 1;
+            m[7][8] = (fb >> 6) & 1;
+            for (let i = 0; i <= 5; i++) m[5 - i][8] = (fb >> (5 - i)) & 1;
+            for (let i = 0; i < 7; i++) m[size - 1 - i][8] = (fb >> (14 - i)) & 1;
+            for (let i = 0; i < 8; i++) m[8][size - 8 + i] = (fb >> (7 - i)) & 1;
+            m[size - 8][8] = 1;
+            return m;
+          }
+
+          function penalty(m) {
+            let p = 0, dark = 0;
+            for (let r = 0; r < size; r++) {
+              let runR = 1, runC = 1;
+              for (let c = 0; c < size; c++) {
+                dark += m[r][c];
+                if (c > 0) {
+                  if (m[r][c] === m[r][c - 1]) runR++; else { if (runR >= 5) p += runR - 2; runR = 1; }
+                  if (m[c][r] === m[c - 1][r]) runC++; else { if (runC >= 5) p += runC - 2; runC = 1; }
+                }
+                if (r < size - 1 && c < size - 1) {
+                  const s = m[r][c] + m[r][c + 1] + m[r + 1][c] + m[r + 1][c + 1];
+                  if (s === 0 || s === 4) p += 3;
+                }
+              }
+              if (runR >= 5) p += runR - 2;
+              if (runC >= 5) p += runC - 2;
+            }
+            const k = Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size));
+            return p + k * 10;
+          }
+
+          let bestMat = null, bestPen = Infinity;
+          for (let maskIdx = 0; maskIdx < 8; maskIdx++) {
+            const mat = applyMask(maskIdx);
+            const pen = penalty(mat);
+            if (pen < bestPen) { bestPen = pen; bestMat = mat; }
+          }
+          return bestMat;
+        }
+
+        return { encode };
+      })();
+
+      /* Tạo link cá nhân hóa & Mã QR trỏ về trang thiệp chính */
+      const recipientInput = document.getElementById('recipientInput');
+      const liveGreetingPreview = document.getElementById('liveGreetingPreview');
+      const generatedLinkBox = document.getElementById('generatedLinkBox');
+      const copyLinkBtn = document.getElementById('copyLinkBtn');
+      const generateQrBtn = document.getElementById('generateQrBtn');
+      const previewLinkBtn = document.getElementById('previewLinkBtn');
+      const nativeShareBtn = document.getElementById('nativeShareBtn');
+      const backToCardLink = document.getElementById('backToCardLink');
+      const qrPanel = document.getElementById('qrPanel');
+      const qrCanvas = document.getElementById('qrCanvas');
+      const downloadQrBtn = document.getElementById('downloadQrBtn');
+      const closeQrBtn = document.getElementById('closeQrBtn');
+      const qrLocalNote = document.getElementById('qrLocalNote');
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+      }
+
+      const cardTarget = window.location.protocol === 'file:' ? 'index.html' : './';
+      const cardBaseUrl = new URL(cardTarget, window.location.href).href.split('?')[0].split('#')[0];
+      backToCardLink.href = cardBaseUrl;
+
+      const isLocal = /^file:|\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(cardBaseUrl);
+      if (isLocal) qrLocalNote.style.display = 'block';
+
+      if (navigator.share) nativeShareBtn.style.display = 'inline-flex';
+      else previewLinkBtn.style.gridColumn = '1 / -1';
+
+      function buildShareUrl(val) {
+        const t = val.trim();
+        return t ? `${cardBaseUrl}?to=${encodeURIComponent(t)}` : cardBaseUrl;
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function renderQrPoster() {
+        const name = recipientInput.value.trim();
+        const url = buildShareUrl(name);
+        let matrix;
+        try {
+          matrix = QREncoder.encode(url);
+        } catch (err) {
+          showToast('⚠️ ' + err.message);
+          return false;
+        }
+
+        const ctx = qrCanvas.getContext('2d');
+        const W = 520, H = 620;
+        qrCanvas.width = W;
+        qrCanvas.height = H;
+
+        // Nền thiệp đêm Giáng sinh sang trọng
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#071426');
+        bg.addColorStop(0.55, '#0f2544');
+        bg.addColorStop(1, '#220e1c');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Viền vàng ánh kim bên trong
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        ctx.lineWidth = 3;
+        drawRoundedRect(ctx, 16, 16, W - 32, H - 32, 24);
+        ctx.stroke();
+
+        // Tiêu đề Giáng Sinh
+        ctx.fillStyle = '#FDE68A';
+        ctx.font = '700 38px "Dancing Script", Georgia, cursive';
+        ctx.textAlign = 'center';
+        ctx.fillText('Merry Christmas', W / 2, 74);
+
+        // Khung trắng tinh khiết chứa mã QR (có quiet zone chuẩn ISO để mọi máy quét ngay lập tức)
+        const boxSize = 408;
+        const boxX = (W - boxSize) / 2;
+        const boxY = 98;
+        ctx.fillStyle = '#FFFFFF';
+        drawRoundedRect(ctx, boxX, boxY, boxSize, boxSize, 22);
+        ctx.fill();
+
+        const n = matrix.length;
+        const quiet = 4;
+        const totalMods = n + quiet * 2;
+        const cell = Math.floor(boxSize / totalMods);
+        const qrPx = cell * n;
+        const offsetX = Math.floor(boxX + (boxSize - qrPx) / 2);
+        const offsetY = Math.floor(boxY + (boxSize - qrPx) / 2);
+
+        ctx.fillStyle = '#0F172A';
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (matrix[r][c]) {
+              ctx.fillRect(offsetX + c * cell, offsetY + r * cell, cell, cell);
+            }
+          }
+        }
+
+        // Lời nhắn phía dưới mã QR
+        ctx.fillStyle = '#FFFBEB';
+        ctx.font = '700 20px Montserrat, sans-serif';
+        const label = name ? `Quét mã mở quà gửi ${name}` : 'Quét mã để mở quà Giáng Sinh';
+        ctx.fillText(label.length > 34 ? label.slice(0, 33) + '…' : label, W / 2, 552);
+
+        ctx.fillStyle = '#FDE68A';
+        ctx.font = '600 15px Montserrat, sans-serif';
+        ctx.fillText('🎄 Chúc Mừng Giáng Sinh An Lành ✨', W / 2, 582);
+        return true;
+      }
+
+      function updateCreator() {
+        const name = recipientInput.value.trim();
+        liveGreetingPreview.textContent = name ? `Gửi ${name},` : 'Gửi bạn thân mến,';
+        generatedLinkBox.textContent = buildShareUrl(name);
+        if (qrPanel.classList.contains('open')) renderQrPoster();
+      }
+
+      recipientInput.addEventListener('input', updateCreator);
+      document.querySelectorAll('.chip-btn').forEach((btn) => {
+        btn.addEventListener('click', () => { recipientInput.value = btn.dataset.name || ''; updateCreator(); });
+      });
+
+      generateQrBtn.addEventListener('click', () => {
+        if (renderQrPoster()) {
+          qrPanel.classList.add('open');
+          showToast('📱 Đã tạo mã QR xong! Bạn có thể tải ảnh về gửi ngay.');
+          setTimeout(() => qrPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+        }
+      });
+
+      closeQrBtn.addEventListener('click', () => {
+        qrPanel.classList.remove('open');
+      });
+
+      downloadQrBtn.addEventListener('click', () => {
+        if (!renderQrPoster()) return;
+        const name = recipientInput.value.trim();
+        const slug = name
+          ? name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()
+          : 'giang-sinh';
+        const link = document.createElement('a');
+        link.download = `ma-qr-thiep-${slug || 'noel'}.png`;
+        link.href = qrCanvas.toDataURL('image/png');
+        link.click();
+        showToast('💾 Đã tải ảnh mã QR về máy!');
+      });
+
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        ta.remove();
+        return ok;
+      }
+
+      copyLinkBtn.addEventListener('click', async () => {
+        const ok = await copyText(buildShareUrl(recipientInput.value));
+        if (ok) {
+          showToast('✅ Đã sao chép link thiệp! Gửi ngay nhé!');
+          copyLinkBtn.textContent = '✅ Đã sao chép link!';
+          setTimeout(() => { copyLinkBtn.textContent = '📋 Sao chép link thiệp'; }, 2000);
+        } else {
+          showToast('⚠️ Hãy chọn và sao chép đường link ở khung phía trên.');
+        }
+      });
+
+      previewLinkBtn.addEventListener('click', () => { window.location.href = buildShareUrl(recipientInput.value); });
+
+      nativeShareBtn.addEventListener('click', async () => {
+        const name = recipientInput.value.trim();
+        try {
+          await navigator.share({
+            title: name ? `Thiệp Giáng Sinh gửi ${name} 🎄` : 'Thiệp Chúc Mừng Giáng Sinh 🎄',
+            text: name ? `Có một hộp quà Giáng sinh đặc biệt gửi riêng cho ${name} nè! 🎁✨` : 'Mở hộp quà Giáng sinh an lành này nhé! 🎁✨',
+            url: buildShareUrl(name)
+          });
+        } catch (_) {}
+      });
+
+      updateCreator();
+    })();
+  </script>
+</body>
+</html>
