@@ -579,7 +579,6 @@
         <div id="giftModalIcon" class="modal-icon">🎁</div>
         <h2 id="giftModalTitle" class="modal-title"></h2>
         <p id="giftModalMsg" class="modal-box center"></p>
-        <div id="giftModalProgress" class="modal-desc" style="margin-bottom:4px;"></div>
         <div class="modal-actions">
           <button type="button" class="btn-gold js-open-other-gift">🎁 Mở hộp khác</button>
           <button type="button" class="btn-ghost js-close-modal">✕ Đóng lại</button>
@@ -2325,13 +2324,13 @@
       const wishWrap = document.getElementById('wheelWishWrap');
 
       const FUNNY_SLICES = [
-        { landAngle: 109, tease: '😱 Suýt trúng Du lịch Châu Âu — lệch đúng 1 sợi tóc!', icon: '🧋', title: 'Voucher Trà Sữa 0đ (Tự Trả Tiền)', joke: 'Bạn được đặc quyền chọn mọi vị trà sữa full topping — miễn là tự rút ví thanh toán nha 😌💸' },
-        { landAngle: 349, tease: '😱 Ôi trời ơi suýt dính Biệt Thự Triệu Đô rồi!!', icon: '💌', title: 'Lời Chúc Siêu Có Tâm', joke: 'Sổ đỏ biệt thự triệu đô đang kẹt xe ngoài Bắc Cực, mời bạn nhận trước lời chúc xịn nhất năm nay nhé 😂' },
-        { landAngle: 212, tease: '😴 Vũ trụ thấy mắt bạn hơi thâm nên chốt ngay!', icon: '🛌', title: 'Combo Ngủ Đủ 8 Tiếng', joke: 'Món quà xa xỉ bậc nhất thế kỷ 21: ngủ một mạch tới sáng, không báo thức, không mơ thấy deadline!' },
-        { landAngle: 270, tease: '✨ Món quà quý hiếm không tiền nào mua nổi!', icon: '😁', title: 'Một Nụ Cười Tự Tin', joke: 'Biệt thự hơi nặng khó vác nên Ông già Noel tặng tạm nụ cười auto tỏa sáng cả đêm Giáng sinh!' }
+        { minAngle: 102, maxAngle: 113, tease: '😱 Suýt trúng Du lịch Châu Âu — lệch đúng 1 sợi tóc!', icon: '🧋', title: 'Voucher Trà Sữa 0đ (Tự Trả Tiền)', joke: 'Bạn được đặc quyền chọn mọi vị trà sữa full topping — miễn là tự rút ví thanh toán nha 😌💸' },
+        { minAngle: 343, maxAngle: 353, tease: '😱 Ôi trời ơi suýt dính Biệt Thự Triệu Đô rồi!!', icon: '💌', title: 'Lời Chúc Siêu Có Tâm', joke: 'Sổ đỏ biệt thự triệu đô đang kẹt xe ngoài Bắc Cực, mời bạn nhận trước lời chúc xịn nhất năm nay nhé 😂' },
+        { minAngle: 196, maxAngle: 224, tease: '😴 Vũ trụ thấy mắt bạn hơi thâm nên chốt ngay!', icon: '🛌', title: 'Combo Ngủ Đủ 8 Tiếng', joke: 'Món quà xa xỉ bậc nhất thế kỷ 21: ngủ một mạch tới sáng, không báo thức, không mơ thấy deadline!' },
+        { minAngle: 256, maxAngle: 284, tease: '✨ Món quà quý hiếm không tiền nào mua nổi!', icon: '😁', title: 'Một Nụ Cười Tự Tin', joke: 'Biệt thự hơi nặng khó vác nên Ông già Noel tặng tạm nụ cười auto tỏa sáng cả đêm Giáng sinh!' }
       ];
 
-      let currentDeg = 0, spinning = false, spinCount = 0, wishTimer = null;
+      let currentDeg = 0, spinning = false, lastIdx = -1, wishTimer = null;
 
       function spinWheel() {
         if (spinning) return;
@@ -2341,9 +2340,13 @@
         spinBtn.textContent = '🎡 Đang quay... hồi hộp quá!';
         resultBox.classList.remove('show'); wishWrap.classList.remove('reveal');
 
-        const target = FUNNY_SLICES[spinCount % FUNNY_SLICES.length];
-        spinCount++;
-        const desiredMod = (360 - target.landAngle + 360) % 360;
+        // Chọn ngẫu nhiên hoàn toàn giữa 4 ô (không lặp lại ô vừa quay ngay trước đó)
+        const poolIdx = FUNNY_SLICES.map((_, i) => i).filter((i) => i !== lastIdx);
+        const pickIdx = poolIdx[Math.floor(Math.random() * poolIdx.length)];
+        lastIdx = pickIdx;
+        const target = FUNNY_SLICES[pickIdx];
+        const landAngle = target.minAngle + Math.random() * (target.maxAngle - target.minAngle);
+        const desiredMod = (360 - landAngle + 360) % 360;
         const currentMod = ((currentDeg % 360) + 360) % 360;
         const deltaMod = (desiredMod - currentMod + 360) % 360;
         const startDeg = currentDeg;
@@ -2443,7 +2446,6 @@
     const giftModalIcon = document.getElementById('giftModalIcon');
     const giftModalTitle = document.getElementById('giftModalTitle');
     const giftModalMsg = document.getElementById('giftModalMsg');
-    const giftModalProgress = document.getElementById('giftModalProgress');
 
     function openGiftBox(gift) {
       clearTimeout(modalDelayTimer);
@@ -2484,7 +2486,6 @@
           giftModalIcon.textContent = item.icon;
           giftModalTitle.textContent = item.title;
           giftModalMsg.textContent = item.msg;
-          giftModalProgress.textContent = `Đã khám phá ${openedGiftsCount}/${gifts.length} hộp quà dưới cây thông 🎄`;
           showModalView('giftCard');
         }
       }, wasOpened ? 150 : 480);
