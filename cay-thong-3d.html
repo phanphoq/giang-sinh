@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đang chuyển vào không gian Giáng Sinh 3D 🎄</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #040b18; color: #FDE68A; font-family: system-ui, sans-serif; }
+  </style>
+  <script>
+    window.location.replace('index.html' + window.location.search);
+  </script>
+</head>
+<body>
+  <p>Đang mở không gian Giáng Sinh 3D... <a id="fallbackLink" href="index.html" style="color:#FBBF24;">Bấm vào đây</a></p>
+  <script>
+    if (window.location.search) document.getElementById('fallbackLink').href = 'index.html' + window.location.search;
+  </script>
+</body>
+</html>
